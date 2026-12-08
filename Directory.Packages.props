@@ -5,15 +5,15 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Cratis -->
-    <PackageVersion Include="Cratis.Fundamentals" Version="7.33.1" />
+    <PackageVersion Include="Cratis.Fundamentals" Version="7.37.0" />
     <PackageVersion Include="Cratis" Version="22.179.0" />
-    <PackageVersion Include="Cratis.Arc.Core" Version="22.179.0" />
-    <PackageVersion Include="Cratis.Arc.MongoDB" Version="22.179.0" />
-    <PackageVersion Include="Cratis.Arc.ProxyGenerator.Build" Version="22.179.0" />
+    <PackageVersion Include="Cratis.Arc.Core" Version="25.20.1" />
+    <PackageVersion Include="Cratis.Arc.MongoDB" Version="25.20.1" />
+    <PackageVersion Include="Cratis.Arc.ProxyGenerator.Build" Version="25.20.1" />
     <PackageVersion Include="Cratis.AI" Version="7.142.1" />
-    <PackageVersion Include="Cratis.Chronicle" Version="19.147.2" />
-    <PackageVersion Include="Cratis.Chronicle.Contracts" Version="19.147.2" />
-    <PackageVersion Include="Cratis.Chronicle.CodeAnalysis" Version="19.147.2" />
+    <PackageVersion Include="Cratis.Chronicle" Version="19.214.1" />
+    <PackageVersion Include="Cratis.Chronicle.Contracts" Version="19.214.1" />
+    <PackageVersion Include="Cratis.Chronicle.CodeAnalysis" Version="19.214.1" />
     <PackageVersion Include="Cratis.Screenplay" Version="7.1.0" />
     <!-- Workbench references this directly so it gets an Embedded built on Screenplay 7; the Cratis meta-package still brings an older one. -->
     <PackageVersion Include="Cratis.Arc.Screenplay.Embedded" Version="25.4.0" />
@@ -75,8 +75,8 @@
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.322" />
     <!-- Testing & Specifications -->
-    <PackageVersion Include="Cratis.Arc.Chronicle.Testing" Version="22.179.0" />
-    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.147.2" />
+    <PackageVersion Include="Cratis.Arc.Chronicle.Testing" Version="25.20.1" />
+    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.214.1" />
     <PackageVersion Include="Cratis.Specifications" Version="5.2.3" />
     <PackageVersion Include="Cratis.Specifications.XUnit.v3" Version="5.2.3" />
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
