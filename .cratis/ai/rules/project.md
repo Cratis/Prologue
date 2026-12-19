@@ -1,3 +1,5 @@
+First, read the shared rules at `.cratis/ai/rules/general.md` from the repository root.
+
 # Prologue — project context
 
 Cratis Prologue: captures selected signals from an existing system — HTTP
