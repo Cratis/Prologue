@@ -10,7 +10,7 @@ produce your own provisional `extraction-result.json` and `.play` file from a fo
 
 - **Git** to clone the repository.
 - **.NET SDK 11.0.100**, as selected by the repository's `global.json`. The published libraries target .NET 10 and .NET 11; applications, samples and standalone specs target .NET 11. Install the .NET 10 runtime too to run the library specs on both targets.
-- The **[Aspire CLI](https://aspire.dev/get-started/install-cli/)** to run the sample's Aspire 13.2.4 AppHost.
+- The **[Aspire CLI](https://aspire.dev/get-started/install-cli/)** to run the sample's Aspire 13.6.5 AppHost.
 - **Docker**, with the daemon running, for the sample's PostgreSQL and MongoDB containers and Part B's
   Extractor and Interpreter containers.
 - **Node.js 22.12 or newer in the 22.x release line**, with **npm**, for the sample's Vite 7 frontend.
