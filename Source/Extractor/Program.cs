@@ -9,7 +9,6 @@ using Cratis.Prologue.Extractor.Sources.Http;
 using Cratis.Prologue.Extractor.Sources.OpenTelemetry;
 using Cratis.Prologue.Extractor.Sources.Postgres;
 using Cratis.Prologue.Extractor.Sources.SqlServer;
-using Yarp.ReverseProxy.Transforms.Builder;
 
 #if DEBUG
 if (args.FirstOrDefault() == "--specifications")
@@ -67,57 +66,13 @@ else
 // the two decisions are compared and reported to the Receiver as parity. Without rules nothing here is registered.
 var shadowing = builder.Services.AddShadowing(prologue);
 
-// HTTP command source — reverse proxy with a command-capturing transform
-builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
-builder.Services.AddSingleton<ITransformProvider, CommandCaptureTransform>();
+builder.Services.AddHttpCommandSource(builder.Configuration);
+builder.Services.AddSqlServerSources(services);
+builder.Services.AddPostgresSources(services);
 
-// Database change sources — one hosted service per configured database, in every service. Each source prepares its
-// own database for capture (enabling CDC, checking logical replication) so the system being captured never has to
-// know Prologue is watching it, and captures the database's schema once as structural evidence when capture starts.
-// Each source publishes through a channel that attributes its observations to the service the database belongs to.
-foreach (var (service, sqlServer) in services.All.SelectMany(captureService => captureService.SqlServer.Select(sqlServer => (captureService.Name, sqlServer))))
-{
-    builder.Services.AddSingleton<IHostedService>(serviceProvider => new SqlServerChangeSource(
-        sqlServer,
-        new ServiceObservationChannel(serviceProvider.GetRequiredService<IObservationChannel>(), service),
-        new SqlServerChangeCapturePreparer(
-            sqlServer,
-            serviceProvider.GetRequiredService<ILogger<SqlServerChangeCapturePreparer>>()),
-        new SqlServerSchemaCapture(
-            sqlServer,
-            serviceProvider.GetRequiredService<ILogger<SqlServerSchemaCapture>>()),
-        serviceProvider.GetRequiredService<ILogger<SqlServerChangeSource>>()));
-}
-
-foreach (var (service, postgres) in services.All.SelectMany(captureService => captureService.Postgres.Select(postgres => (captureService.Name, postgres))))
-{
-    builder.Services.AddSingleton<IHostedService>(serviceProvider => new PostgresChangeSource(
-        postgres,
-        new ServiceObservationChannel(serviceProvider.GetRequiredService<IObservationChannel>(), service),
-        new PostgresReplicationPreparer(
-            postgres,
-            serviceProvider.GetRequiredService<ILogger<PostgresReplicationPreparer>>()),
-        new PostgresSchemaCapture(
-            postgres,
-            serviceProvider.GetRequiredService<ILogger<PostgresSchemaCapture>>()),
-        serviceProvider.GetRequiredService<ILogger<PostgresChangeSource>>()));
-}
-
-// OpenTelemetry source — the engine proxies OTLP (HTTP + gRPC) for all three signals, capturing metadata and
-// forwarding to the upstream collector. Traces carry intent (commands) and the events they produce, correlated by
-// trace id; logs attach to that same trace; metrics describe what the system measures about itself.
 if (prologue.OpenTelemetry.Enabled)
 {
-    builder.Services.AddGrpc();
-    builder.Services.AddSingleton(new SpanObservationFactory(prologue.OpenTelemetry, services));
-    builder.Services.AddSingleton(new MetricObservationFactory(prologue.OpenTelemetry, services));
-    builder.Services.AddSingleton(new LogObservationFactory(prologue.OpenTelemetry, services));
-    builder.Services.AddSingleton<OtlpUpstreamChannel>();
-    builder.Services.AddSingleton<GrpcTraceForwarder>();
-    builder.Services.AddSingleton<GrpcMetricsForwarder>();
-    builder.Services.AddSingleton<GrpcLogsForwarder>();
-    builder.Services.AddSingleton<OtlpHttpProxy>();
-    builder.Services.AddHttpClient(OtlpHttpProxy.UpstreamClientName);
+    builder.Services.AddOpenTelemetrySource(prologue.OpenTelemetry, services);
 }
 
 var app = builder.Build();
@@ -139,12 +94,7 @@ else
 
 if (prologue.OpenTelemetry.Enabled)
 {
-    app.MapGrpcService<OtlpTraceGrpcService>();
-    app.MapGrpcService<OtlpMetricsGrpcService>();
-    app.MapGrpcService<OtlpLogsGrpcService>();
-    app.MapPost(OtlpHttpProxy.TracesPath, (HttpContext context, OtlpHttpProxy proxy) => proxy.HandleTraces(context));
-    app.MapPost(OtlpHttpProxy.MetricsPath, (HttpContext context, OtlpHttpProxy proxy) => proxy.HandleMetrics(context));
-    app.MapPost(OtlpHttpProxy.LogsPath, (HttpContext context, OtlpHttpProxy proxy) => proxy.HandleLogs(context));
+    app.MapOpenTelemetrySource();
 }
 
 await app.RunAsync();
