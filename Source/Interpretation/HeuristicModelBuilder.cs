@@ -1,6 +1,7 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
+using System.Collections.Frozen;
 using Cratis.Prologue.Contracts;
 using Cratis.Prologue.Interpreter.Contracts;
 
@@ -15,6 +16,10 @@ namespace Cratis.Prologue.Interpretation;
 /// </summary>
 public class HeuristicModelBuilder : IBuildHeuristicModel
 {
+    // Retained as capture evidence but deliberately not used to infer or refine the model.
+    internal static IReadOnlySet<Type> IgnoredPayloadTypes { get; } =
+        new[] { typeof(MetricObserved), typeof(LogObserved) }.ToFrozenSet();
+
     /// <inheritdoc/>
     public ExtractionResult Build(Guid prologueId, IReadOnlyList<Capture> captures)
     {

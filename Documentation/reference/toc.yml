@@ -4,6 +4,8 @@
   href: configuration.md
 - name: Capture sources
   href: capture-sources.md
+- name: Observation source contract
+  href: observation-sources.md
 - name: Receiver API
   href: receiver.md
 - name: Receiver configuration
