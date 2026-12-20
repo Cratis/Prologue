@@ -14,9 +14,12 @@ public class when_round_tripping_an_observation_payload : given.registered_seria
 {
     static readonly DateTimeOffset _occurred = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-    public static IEnumerable<object[]> PayloadTypes => typeof(ObservationPayload)
-        .GetCustomAttributes<JsonDerivedTypeAttribute>()
-        .Select(attribute => new object[] { attribute.DerivedType });
+    public static TheoryData<Type> PayloadTypes =>
+    [
+        .. typeof(ObservationPayload)
+            .GetCustomAttributes<JsonDerivedTypeAttribute>()
+            .Select(attribute => attribute.DerivedType)
+    ];
 
     [Theory]
     [MemberData(nameof(PayloadTypes))]
@@ -54,7 +57,7 @@ public class when_round_tripping_an_observation_payload : given.registered_seria
 
     static (Capture Capture, JsonElement Expected) Example(Type payloadType)
     {
-        (SourceKind source, string json) = payloadType.Name switch
+        var (source, json) = payloadType.Name switch
         {
             nameof(DatabaseTransactionObserved) => (SourceKind.SqlServer, """
                 {

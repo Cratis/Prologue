@@ -12,9 +12,12 @@ public class when_interpreting_an_observation_payload : Specification
 {
     static readonly DateTimeOffset _occurred = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-    public static IEnumerable<object[]> PayloadTypes => typeof(ObservationPayload)
-        .GetCustomAttributes<JsonDerivedTypeAttribute>()
-        .Select(attribute => new object[] { attribute.DerivedType });
+    public static TheoryData<Type> PayloadTypes =>
+    [
+        .. typeof(ObservationPayload)
+            .GetCustomAttributes<JsonDerivedTypeAttribute>()
+            .Select(attribute => attribute.DerivedType)
+    ];
 
     [Theory]
     [MemberData(nameof(PayloadTypes))]
@@ -22,6 +25,7 @@ public class when_interpreting_an_observation_payload : Specification
     {
         var (source, payload) = Example(payloadType);
         var evidence = CaptureFor(source, payload);
+
         // Schema evidence has an observable effect only when a transaction refers to the table it describes.
         Capture[] captures = payload is DatabaseSchemaObserved
             ? [evidence, CaptureFor(SourceKind.SqlServer, Transaction())]
@@ -58,7 +62,10 @@ public class when_interpreting_an_observation_payload : Specification
     {
         nameof(HttpCommandObserved) => (SourceKind.Http, new HttpCommandObserved("POST", "/api/authors/register", 201)),
         nameof(DatabaseTransactionObserved) => (SourceKind.SqlServer, Transaction()),
-        nameof(DatabaseSchemaObserved) => (SourceKind.SqlServer, new DatabaseSchemaObserved("sqlserver", "Library", "library-db",
+        nameof(DatabaseSchemaObserved) => (SourceKind.SqlServer, new DatabaseSchemaObserved(
+            "sqlserver",
+            "Library",
+            "library-db",
             [new SchemaTable("dbo", "Authors", [new SchemaColumn("Age", "int", 0, IsNullable: false, IsIdentity: false)], [], [], [])])),
         nameof(TelemetryObserved) => (SourceKind.OpenTelemetry, new TelemetryObserved(
             "trace", "span", "", "RegisterAuthor", "Server", "catalog", 1, 5, [], new Dictionary<string, string>())),
