@@ -11,7 +11,7 @@ namespace Cratis.Prologue.Storage.for_CaptureStorage;
 /// The Workbench hosts the Receiver alongside Chronicle, but captures stay in their own collection in the shape the
 /// Interpreter reads: a stored capture must keep the prologue it belongs to and the service it was correlated within.
 /// </summary>
-public class when_storing_a_capture_of_a_named_service_for_a_prologue : Specification
+public class when_storing_a_capture_of_a_named_service_for_a_prologue : given.registered_serializers
 {
     static readonly Guid _prologueId = Guid.Parse("5b0f6f4e-6d5c-4f43-9a0e-3d1d2c4f9a10");
 
@@ -21,7 +21,6 @@ public class when_storing_a_capture_of_a_named_service_for_a_prologue : Specific
 
     void Establish()
     {
-        CaptureStorage.RegisterSerializers();
         _capture = new Capture(
             Guid.NewGuid(),
             new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
