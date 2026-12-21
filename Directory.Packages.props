@@ -79,10 +79,10 @@
     <!-- Testing & Specifications -->
     <PackageVersion Include="Cratis.Arc.Chronicle.Testing" Version="25.20.1" />
     <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.214.1" />
-    <PackageVersion Include="Cratis.Specifications" Version="5.2.3" />
-    <PackageVersion Include="Cratis.Specifications.XUnit.v3" Version="5.2.3" />
-    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="Cratis.Specifications" Version="5.4.1" />
+    <PackageVersion Include="Cratis.Specifications.XUnit.v3" Version="5.4.1" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
   </ItemGroup>
